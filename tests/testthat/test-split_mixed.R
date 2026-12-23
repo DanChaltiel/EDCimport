@@ -34,3 +34,23 @@ test_that("Split mixed", {
   expect_equal(ncol(mixed_data$long_mixed_long), 4)
   
 })
+
+test_that("unify() handles leading and all-NA values", {
+  expect_equal(unify(c(NA, 1, 1, 1, 1)), 1)
+  expect_equal(unify(c(1, 1, 1, NA, 1)), 1)
+  expect_equal(unify(c(NA, "a", "a")), "a")
+  expect_equal(unify(c(NA, NA, NA)), NA)
+  expect_equal(unify(c(NA_real_, NA_real_)), NA_real_)
+  expect_equal(unify(factor(c(NA, "a", "a"))), factor("a"))
+
+  expect_warning(
+    res <- unify(c(NA, 1, 2, 1)),
+    "returning the first one \\([^)]*1[^)]*\\)"
+  )
+  expect_equal(res, 1)
+
+  x = structure(c(NA, 1, 1), label = "My label")
+  expect_equal(unify(x), structure(1, label = "My label"))
+  expect_equal(unify(haven::labelled(c(NA, 1, 1), c(yes = 1))), haven::labelled(1, c(yes = 1)))
+  expect_equal(unify(haven::labelled(c(NA_real_, NA_real_), c(yes = 1))), haven::labelled(NA_real_, c(yes = 1)))
+})
