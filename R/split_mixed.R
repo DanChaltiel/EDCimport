@@ -316,7 +316,7 @@ split_mixed_datasets = function(datasets=get_datasets(), id=get_subjid_cols(), .
 #' x$value[2]=1
 #' x %>% summarise(value2=unify(value2), .by=id) #warning about that non-unique value
 unify = function (x, collapse_chr=FALSE, warn=TRUE) {
-  rtn = x[1]
+  rtn = x[which(!is.na(x))[1]]
   lu = length(unique(na.omit(x)))
   if (lu > 1) {
     if(isTRUE(collapse_chr)){
