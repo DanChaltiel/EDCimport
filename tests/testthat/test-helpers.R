@@ -32,6 +32,23 @@ test_that("assert_no_duplicate() works", {
     expect_silent()
 })
 
+test_that("assert_no_duplicate() error message", {
+  local_reproducible_output(width=200)
+  df = tibble(subjid=c(1, 1, 1, 2, 2, 3), 
+              visit=c("V1", "V1", "V2", "V1", "V1", "V1"))
+  
+  df %>% assert_no_duplicate() %>% 
+    expect_error('2 duplicated key combinations on "subjid": "1" and "2".', fixed=TRUE)
+  df %>% assert_no_duplicate(by=visit) %>% 
+    expect_error('2 duplicated key combinations on "subjid" and "visit": "1 / V1" and "2 / V1".', fixed=TRUE)
+  df %>% dplyr::filter(subjid!=2) %>% assert_no_duplicate(by=visit) %>% 
+    expect_error('1 duplicated key combination on "subjid" and "visit": "1 / V1".', fixed=TRUE)
+  
+  #only the first 10 are displayed, but all are counted
+  tibble(subjid=rep(1:12, 2)) %>% assert_no_duplicate() %>% 
+    expect_error('12 duplicated key combinations on "subjid": .*"9", and "10"\\.')
+})
+
 
 
 test_that("Modifiers don't strip attributes", {

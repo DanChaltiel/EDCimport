@@ -119,8 +119,9 @@ edc_warn_extraction_date = function(max_days=30){
 #'
 #' @return the `df` dataset, unchanged
 #' @importFrom cli cli_abort
-#' @importFrom dplyr across count everything filter select
+#' @importFrom dplyr across all_of count everything filter pull select
 #' @importFrom rlang current_env
+#' @importFrom tidyr unite
 #' @importFrom utils head
 #' @export
 #'
@@ -158,8 +159,13 @@ assert_no_duplicate = function(df, by=NULL, id_col=get_subjid_cols()){
     filter(n>1)
   
   if(nrow(x)>0){
-    dups = head(x[[1]], 10) #because of https://github.com/r-lib/cli/issues/617
-    cli_abort("Duplicate on column {.val { names(x[1])}} for {qty(length(x[[1]]))} value{?s} {.val {dups}}.", 
+    cols = names(x)[-ncol(x)] #the last column is the count
+    dups = x %>% 
+      head(10) %>% #because of https://github.com/r-lib/cli/issues/617
+      select(all_of(cols)) %>% 
+      unite(".dup", everything(), sep=" / ") %>% 
+      pull(".dup")
+    cli_abort("{nrow(x)} duplicated key combination{?s} on {.val {cols}}: {.val {dups}}.", 
               call=env, class="edcimport_assert_no_duplicate")
   }
   df
