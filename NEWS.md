@@ -12,6 +12,7 @@ For example, `read_all_csv(nrows=2)` will pass `nrows` to `utils::read.csv()`, o
 
 ### Bug fixes & Improvements
 
+-   Improved the error message of `assert_no_duplicate()`: it now shows all the columns checked and the duplicated key combinations (#136).
 -   Fixed `edc_viewer()` not working with custom datasets and improved help
 -   Fixed `edc_swimmerplot()` throwing an error in case of misread dataset
 -   Fixed `edc_swimmerplot()` messing up with numeric `id_subset` when SUBJID is a factor
